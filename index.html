@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kishan Rajput — 3D Portfolio</title>
+<meta name="description" content="Kishan Rajput (itskabbu358-wq) — Python and web projects: a bilingual desktop voice assistant and a browser-based Windows 10 environment.">
+<style>
+  :root{
+    --bg:#06080f;
+    --bg-2:#0b1020;
+    --panel:rgba(18,24,44,.72);
+    --line:rgba(255,255,255,.10);
+    --ink:#eef2ff;
+    --ink-2:#a8b2cc;
+    --accent:#5eead4;
+    --accent-2:#8b7bff;
+    --radius:14px;
+    --sp:4px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+  body{
+    margin:0;
+    background:
+      radial-gradient(1100px 700px at 78% -8%, rgba(139,123,255,.20), transparent 62%),
+      radial-gradient(900px 620px at 6% 4%, rgba(94,234,212,.14), transparent 60%),
+      linear-gradient(180deg, var(--bg) 0%, var(--bg-2) 55%, #05070d 100%);
+    background-attachment:fixed;
+    color:var(--ink);
+    font:16px/1.55 "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+
+  /* ---------- 3D scene ---------- */
+  #scene{
+    position:fixed; inset:0; width:100%; height:100%;
+    z-index:0; pointer-events:none;
+    opacity:.95;
+  }
+  .wrap{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:0 24px}
+
+  /* ---------- nav ---------- */
+  nav{
+    position:sticky;top:0;z-index:5;
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    background:linear-gradient(180deg,rgba(6,8,15,.82),rgba(6,8,15,.35));
+    border-bottom:1px solid var(--line);
+  }
+  nav .wrap{display:flex;align-items:center;justify-content:space-between;height:60px;gap:16px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:600;letter-spacing:.2px;color:var(--ink)}
+  .brand .dot{
+    width:10px;height:10px;border-radius:50%;
+    background:var(--accent);box-shadow:0 0 18px var(--accent);
+  }
+  .navlinks{display:flex;gap:24px;font-size:14px}
+  .navlinks a{color:var(--ink-2)}
+  .navlinks a:hover{color:var(--ink);text-decoration:none}
+  @media (max-width:640px){ .navlinks{display:none} }
+
+  /* ---------- hero ---------- */
+  header.hero{
+    min-height:calc(100vh - 60px);
+    display:grid;align-content:center;
+    padding:64px 0 48px;
+  }
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);
+    border:1px solid rgba(94,234,212,.30);
+    background:rgba(94,234,212,.07);
+    padding:6px 12px;border-radius:999px;width:max-content;
+  }
+  h1{
+    font-size:clamp(2.4rem,7vw,4.6rem);
+    line-height:1.04;letter-spacing:-.03em;margin:24px 0 0;
+    font-weight:650;
+  }
+  h1 .grad{
+    background:linear-gradient(100deg,var(--accent) 0%,#a5b4fc 46%,var(--accent-2) 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .lede{max-width:60ch;color:var(--ink-2);font-size:1.06rem;margin:24px 0 0}
+  .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;
+    padding:11px 18px;border-radius:999px;font-size:14px;font-weight:600;
+    border:1px solid var(--line);color:var(--ink);background:rgba(255,255,255,.04);
+    transition:transform .18s ease-out, background .18s ease-out, border-color .18s ease-out;
+  }
+  .btn:hover{transform:translateY(-2px);background:rgba(255,255,255,.09);text-decoration:none;border-color:rgba(255,255,255,.24)}
+  .btn.primary{background:linear-gradient(100deg,var(--accent),#7dd3fc);color:#04121a;border-color:transparent}
+  .btn.primary:hover{background:linear-gradient(100deg,#7ff0dc,#a5e4ff)}
+  @media (prefers-reduced-motion: reduce){ .btn:hover{transform:none} }
+
+  /* ---------- sections ---------- */
+  section{padding:80px 0;border-top:1px solid var(--line)}
+  h2{font-size:clamp(1.5rem,3vw,2rem);letter-spacing:-.02em;margin:0 0 8px;font-weight:620}
+  .sub{color:var(--ink-2);margin:0 0 32px;max-width:62ch;font-size:15px}
+
+  .grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+  .card{
+    position:relative;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:24px;
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    transform-style:preserve-3d;
+    transition:transform .2s ease-out, border-color .2s ease-out, box-shadow .2s ease-out;
+    will-change:transform;
+  }
+  .card:hover{border-color:rgba(94,234,212,.34);box-shadow:0 18px 50px -22px rgba(94,234,212,.45)}
+  .card h3{margin:0 0 8px;font-size:1.08rem;letter-spacing:-.01em;font-weight:600}
+  .card p{margin:0;color:var(--ink-2);font-size:14.5px}
+  .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .tag{
+    font-size:12px;color:var(--ink-2);
+    border:1px solid var(--line);border-radius:999px;padding:3px 10px;
+    background:rgba(255,255,255,.03);
+  }
+  .card .linkrow{margin-top:16px;font-size:14px;display:flex;gap:16px;flex-wrap:wrap}
+
+  .about{display:grid;gap:24px;grid-template-columns:1.35fr 1fr;align-items:start}
+  @media (max-width:820px){ .about{grid-template-columns:1fr} }
+  .facts{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+  .facts li{
+    display:flex;justify-content:space-between;gap:16px;
+    padding:12px 14px;border:1px solid var(--line);border-radius:10px;
+    background:rgba(255,255,255,.025);font-size:14px;
+  }
+  .facts .k{color:var(--ink-2)}
+  .facts .v{text-align:right;color:var(--ink)}
+
+  .note{
+    margin-top:24px;font-size:13.5px;color:var(--ink-2);
+    border-left:2px solid rgba(94,234,212,.5);padding:2px 0 2px 14px;max-width:70ch;
+  }
+
+  footer{padding:40px 0 64px;color:var(--ink-2);font-size:13.5px;border-top:1px solid var(--line)}
+  footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+  /* scroll reveal */
+  .reveal{opacity:0;transform:translateY(18px);transition:opacity .5s ease-out, transform .5s ease-out}
+  .reveal.in{opacity:1;transform:none}
+  @media (prefers-reduced-motion: reduce){ .reveal{opacity:1;transform:none;transition:none} }
+</style>
+</head>
+<body>
+
+<canvas id="scene" aria-hidden="true"></canvas>
+
+<nav>
+  <div class="wrap">
+    <div class="brand"><span class="dot"></span> Kishan Rajput</div>
+    <div class="navlinks">
+      <a href="#work">Work</a>
+      <a href="#about">About</a>
+      <a href="#stack">Stack</a>
+      <a href="#contact">Contact</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero wrap">
+  <span class="eyebrow">3D · Python · Web</span>
+  <h1>I build things that<br><span class="grad">run on the desktop</span><br>and in the browser.</h1>
+  <p class="lede">
+    Developer behind <strong>Jarvis Desktop Voice Assistant</strong> — a bilingual French/English
+    Python assistant for Windows and Linux — and <strong>PC-Free</strong>, a browser-hosted
+    Windows 10 environment. This page is a small piece of 3D work itself: the scene behind it is
+    a hand-written canvas particle field, no libraries.
+  </p>
+  <div class="cta">
+    <a class="btn primary" href="#work">See the projects →</a>
+    <a class="btn" href="https://github.com/itskabbu358-wq" target="_blank" rel="noopener">GitHub profile</a>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section id="work">
+    <h2>Projects</h2>
+    <p class="sub">The two public repositories on this GitHub account, and what each one actually does.</p>
+
+    <div class="grid">
+      <article class="card reveal">
+        <h3>Jarvis Desktop Voice Assistant</h3>
+        <p>
+          A Python desktop voice assistant that runs system-level commands by voice. It speaks and
+          understands both French and English, works on Windows and Linux, and handles
+          speech recognition and text-to-speech with asynchronous interaction.
+        </p>
+        <div class="tags">
+          <span class="tag">Python</span>
+          <span class="tag">Speech recognition</span>
+          <span class="tag">TTS</span>
+          <span class="tag">Windows + Linux</span>
+          <span class="tag">Bilingual FR/EN</span>
+        </div>
+        <div class="linkrow">
+          <a href="https://github.com/itskabbu358-wq/Jarvis-Desktop-Voice-Assistant" target="_blank" rel="noopener">Repository →</a>
+        </div>
+      </article>
+
+      <article class="card reveal">
+        <h3>PC-Free</h3>
+        <p>
+          A site around running Windows 10 in the browser through Docker and GitHub Codespaces —
+          no installation, no local hardware. Includes quickstart, FAQ, privacy and comparison pages.
+        </p>
+        <div class="tags">
+          <span class="tag">HTML / CSS / JS</span>
+          <span class="tag">Docker</span>
+          <span class="tag">Codespaces</span>
+          <span class="tag">Static site</span>
+        </div>
+        <div class="linkrow">
+          <a href="https://github.com/itskabbu358-wq/PC-Free" target="_blank" rel="noopener">Repository →</a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="about">
+    <h2>About</h2>
+    <p class="sub">Short version: a developer who likes voice interfaces, system automation and things that ship as a single folder you can open.</p>
+
+    <div class="about">
+      <div>
+        <p style="color:var(--ink-2);margin:0 0 16px">
+          My work sits where Python meets the operating system: listening for a command, deciding
+          what it means, and then doing something real — opening an app, reading the time, searching
+          Wikipedia, taking a screenshot, shutting the machine down. Jarvis is the clearest example:
+          a translation layer plus a command map, so adding a new language or a new command is a
+          small, local change rather than a rewrite.
+        </p>
+        <p style="color:var(--ink-2);margin:0">
+          On the web side I keep things dependency-free where I can. The scene on this page is plain
+          canvas and math: a rotating point cloud projected to screen, depth-sorted so nearer points
+          draw brighter and larger. It pauses when the tab is hidden and switches off entirely for
+          visitors who ask for reduced motion.
+        </p>
+      </div>
+
+      <ul class="facts">
+        <li><span class="k">GitHub</span><span class="v">@itskabbu358-wq</span></li>
+        <li><span class="k">Focus</span><span class="v">Python · voice · web</span></li>
+        <li><span class="k">Public repos</span><span class="v">2</span></li>
+        <li><span class="k">Platforms</span><span class="v">Windows · Linux</span></li>
+        <li><span class="k">Languages</span><span class="v">English · French</span></li>
+      </ul>
+    </div>
+
+    <p class="note">
+      Everything on this page comes from this account's public GitHub profile and repository
+      descriptions. Anything about you that GitHub does not say — a real name, a job, a city,
+      contact details — is not invented here; it is left for you to fill in.
+    </p>
+  </section>
+
+  <section id="stack">
+    <h2>What I work with</h2>
+    <p class="sub">Tools that actually appear in the repositories above.</p>
+    <div class="grid">
+      <article class="card reveal">
+        <h3>Python</h3>
+        <p>The assistant's core: speech recognition, text-to-speech, intent handling, system calls through <code>systemctl</code> on Linux and native APIs on Windows.</p>
+      </article>
+      <article class="card reveal">
+        <h3>Front-end, no framework</h3>
+        <p>Hand-written HTML, CSS and JavaScript — including the 3D canvas behind this page — plus static hosting through GitHub Pages or Codespaces.</p>
+      </article>
+      <article class="card reveal">
+        <h3>Containers &amp; cloud desktops</h3>
+        <p>Docker images and GitHub Codespaces to run a full desktop environment without owning the hardware for it.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="contact">
+    <h2>Contact</h2>
+    <p class="sub">The reliable route is GitHub — issues and pull requests on either repository.</p>
+    <div class="cta">
+      <a class="btn primary" href="https://github.com/itskabbu358-wq" target="_blank" rel="noopener">github.com/itskabbu358-wq</a>
+      <a class="btn" href="https://github.com/itskabbu358-wq/Jarvis-Desktop-Voice-Assistant/issues" target="_blank" rel="noopener">Open an issue</a>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© <span id="year">2026</span> Kishan Rajput · built as a single HTML file</span>
+    <span>3D scene: canvas 2D, ~90 lines of JavaScript</span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var canvas = document.getElementById("scene");
+  var ctx = canvas.getContext("2d", { alpha: true });
+
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  var W = 0, H = 0;
+  var points = [];
+  var COUNT = 420;
+  var RADIUS = 1;
+  var running = true;
+  var raf = null;
+  var t = 0;
+
+  /* ---------- geometry ---------- */
+  function buildCloud() {
+    points.length = 0;
+    for (var i = 0; i < COUNT; i++) {
+      // Fibonacci sphere: even distribution, no clustering at the poles.
+      var k = i + 0.5;
+      var phi = Math.acos(1 - 2 * k / COUNT);
+      var theta = Math.PI * (1 + Math.sqrt(5)) * k;
+      var r = RADIUS * (0.86 + Math.random() * 0.14);
+      points.push({
+        x: Math.sin(phi) * Math.cos(theta) * r,
+        y: Math.cos(phi) * r,
+        z: Math.sin(phi) * Math.sin(theta) * r,
+        seed: Math.random() * Math.PI * 2
+      });
+    }
+  }
+
+  /* ---------- resize ---------- */
+  function resize() {
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = Math.floor(W * dpr);
+    canvas.height = Math.floor(H * dpr);
+    canvas.style.width = W + "px";
+    canvas.style.height = H + "px";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  /* ---------- draw one frame ---------- */
+  function frame() {
+    ctx.clearRect(0, 0, W, H);
+
+    var cx = W * 0.72;          // cloud sits right of centre on desktop
+    var cy = H * 0.46;
+    if (W < 760) { cx = W * 0.5; cy = H * 0.34; }
+    var scale = Math.min(W, H) * 0.30;
+
+    // slow global rotation
+    var ay = t * 0.00016;
+    var ax = Math.sin(t * 0.00010) * 0.35;
+    var cosY = Math.cos(ay), sinY = Math.sin(ay);
+    var cosX = Math.cos(ax), sinX = Math.sin(ax);
+
+    var projected = [];
+    for (var i = 0; i < points.length; i++) {
+      var p = points[i];
+
+      // y rotation
+      var x1 = p.x * cosY - p.z * sinY;
+      var z1 = p.x * sinY + p.z * cosY;
+      // x rotation
+      var y2 = p.y * cosX - z1 * sinX;
+      var z2 = p.y * sinX + z1 * cosX;
+
+      var depth = 2.4 + z2;                       // camera at z = -2.4
+      if (depth < 0.35) continue;
+      var persp = 1.9 / depth;
+      var sx = cx + x1 * scale * persp;
+      var sy = cy + y2 * scale * persp;
+      if (sx < -60 || sx > W + 60 || sy < -60 || sy > H + 60) continue;
+
+      projected.push({
+        x: sx, y: sy, z: z2,
+        a: Math.max(0.05, Math.min(1, persp * 0.62)),
+        s: Math.max(0.5, persp * 2.1)
+      });
+    }
+
+    // back to front
+    projected.sort(function (a, b) { return a.z - b.z; });
+
+    // connecting lines between near neighbours (cheap: fixed stride)
+    ctx.lineWidth = 0.6;
+    for (var j = 0; j < projected.length; j += 3) {
+      var A = projected[j];
+      for (var m = j + 3; m < Math.min(j + 12, projected.length); m++) {
+        var B = projected[m];
+        var dx = A.x - B.x, dy = A.y - B.y;
+        var d2 = dx * dx + dy * dy;
+        if (d2 > 5200) continue;
+        var alpha = (1 - d2 / 5200) * 0.16 * Math.min(A.a, B.a);
+        if (alpha < 0.012) continue;
+        ctx.strokeStyle = "rgba(94,234,212," + alpha.toFixed(3) + ")";
+        ctx.beginPath();
+        ctx.moveTo(A.x, A.y);
+        ctx.lineTo(B.x, B.y);
+        ctx.stroke();
+      }
+    }
+
+    // points
+    for (var n = 0; n < projected.length; n++) {
+      var P = projected[n];
+      var warm = P.z > 0;
+      ctx.fillStyle = warm
+        ? "rgba(165,180,252," + P.a.toFixed(3) + ")"
+        : "rgba(94,234,212," + P.a.toFixed(3) + ")";
+      ctx.beginPath();
+      ctx.arc(P.x, P.y, P.s, 0, 6.2832);
+      ctx.fill();
+    }
+
+    // soft core glow
+    var g = ctx.createRadialGradient(cx, cy, 0, cx, cy, scale * 0.95);
+    g.addColorStop(0, "rgba(139,123,255,0.13)");
+    g.addColorStop(1, "rgba(139,123,255,0)");
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(cx, cy, scale * 0.95, 0, 6.2832);
+    ctx.fill();
+  }
+
+  /* ---------- loop ---------- */
+  function loop(now) {
+    if (!running) return;
+    t = now || 0;
+    frame();
+    raf = window.requestAnimationFrame(loop);
+  }
+
+  function start() {
+    if (reduceMotion) { frame(); return; }   // one static frame, no animation
+    if (raf === null) raf = window.requestAnimationFrame(loop);
+  }
+
+  function stop() {
+    if (raf !== null) { window.cancelAnimationFrame(raf); raf = null; }
+  }
+
+  /* ---------- events ---------- */
+  var resizeTimer = null;
+  window.addEventListener("resize", function () {
+    window.clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(function () { resize(); if (reduceMotion) frame(); }, 120);
+  }, { passive: true });
+
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) { running = false; stop(); }
+    else { running = true; start(); }
+  });
+
+  // pointer parallax: shifts the whole cloud a little, no layout cost
+  var px = 0, py = 0, targetPx = 0, targetPy = 0;
+  if (!reduceMotion) {
+    window.addEventListener("pointermove", function (e) {
+      targetPx = (e.clientX / window.innerWidth - 0.5) * 26;
+      targetPy = (e.clientY / window.innerHeight - 0.5) * 18;
+    }, { passive: true });
+
+    (function drift() {
+      px += (targetPx - px) * 0.06;
+      py += (targetPy - py) * 0.06;
+      canvas.style.transform = "translate3d(" + px.toFixed(2) + "px," + py.toFixed(2) + "px,0)";
+      window.requestAnimationFrame(drift);
+    })();
+  }
+
+  /* ---------- card tilt ---------- */
+  if (!reduceMotion && window.matchMedia("(hover: hover)").matches) {
+    var cards = document.querySelectorAll(".card");
+    Array.prototype.forEach.call(cards, function (card) {
+      card.addEventListener("pointermove", function (e) {
+        var r = card.getBoundingClientRect();
+        var dx = (e.clientX - r.left) / r.width - 0.5;
+        var dy = (e.clientY - r.top) / r.height - 0.5;
+        card.style.transform =
+          "perspective(700px) rotateY(" + (dx * 7).toFixed(2) + "deg) rotateX(" +
+          (-dy * 7).toFixed(2) + "deg) translateY(-2px)";
+      });
+      card.addEventListener("pointerleave", function () {
+        card.style.transform = "";
+      });
+    });
+  }
+
+  /* ---------- scroll reveal ---------- */
+  if ("IntersectionObserver" in window && !reduceMotion) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("in");
+          io.unobserve(entry.target);
+        }
+      });
+    }, { rootMargin: "0px 0px -10% 0px", threshold: 0.12 });
+    Array.prototype.forEach.call(document.querySelectorAll(".reveal"), function (el) { io.observe(el); });
+  } else {
+    Array.prototype.forEach.call(document.querySelectorAll(".reveal"), function (el) { el.classList.add("in"); });
+  }
+
+  /* ---------- boot ---------- */
+  document.getElementById("year").textContent = String(new Date().getFullYear());
+  buildCloud();
+  resize();
+  start();
+})();
+</script>
+</body>
+</html>
